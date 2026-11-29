@@ -1,0 +1,435 @@
+
+/* INKA / GOLDEN RULE */
+
+.inka-camp-hero,
+.inka-camp-hero * {
+    box-sizing: border-box;
+    font-family: "Highway Gothic", sans-serif;
+}
+
+.inka-camp-hero {
+    background: #121314;
+    color: #F6F6EF;
+
+    padding:
+        clamp(30px, 5vw, 70px)
+        18px
+        65px;
+
+    text-align: center;
+}
+
+/* TÍTULO PADRONIZADO */
+
+.inka-camp-hero__heading {
+    font-family: "Highway Gothic", sans-serif;
+    font-size: clamp(38px, 5vw, 72px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0;
+
+    margin: 0 auto 20px;
+    text-transform: none;
+}
+
+.inka-camp-hero__heading span {
+    color: #B9D188;
+}
+
+/* MURAL SOLTO, SEM MOLDURA */
+
+.inka-camp-hero__media {
+    position: relative;
+
+    width: min(100%, 1040px);
+    height: clamp(430px, 65vw, 800px);
+
+    margin: auto;
+
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+.inka-camp-hero__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.inka-camp-hero__caption {
+    font-size: 14px;
+    color: #B9D188;
+
+    margin: 8px 0 22px;
+}
+
+/* BOTÃO */
+
+.inka-camp-hero__play {
+    font-family: "Highway Gothic", sans-serif;
+
+    cursor: pointer;
+
+    background: #B9D188;
+    color: #121314;
+
+    border: 1px solid #B9D188;
+
+    padding: 14px 24px;
+
+    font-size: 17px;
+    font-weight: 700;
+
+    transition:
+        background .2s,
+        color .2s;
+}
+
+.inka-camp-hero__play:hover,
+.inka-camp-hero__play:focus-visible {
+    background: #223427;
+    color: #F6F6EF;
+}
+
+/* TEXTO REVELADO */
+
+.inka-camp-hero__contexto {
+    max-width: 760px;
+
+    text-align: left;
+
+    margin: 32px auto 0;
+
+    opacity: 0;
+    transform: translateY(16px);
+
+    transition:
+        opacity .65s ease,
+        transform .65s ease;
+}
+
+.inka-camp-hero__contexto.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.inka-camp-hero__contexto[hidden] {
+    display: none;
+}
+
+.inka-camp-hero__contexto h3 {
+    font-family: "Highway Gothic", sans-serif;
+
+    font-size: clamp(26px, 3vw, 40px);
+
+    margin: 0 0 14px;
+}
+
+.inka-camp-hero__contexto p {
+    font-size: 18px;
+    line-height: 1.55;
+
+    margin: 0 0 16px;
+}
+
+.inka-camp-hero__contexto a {
+    color: #B9D188;
+    font-size: 18px;
+}
+
+#camp-galeria {
+    scroll-margin-top: 90px;
+}
+
+/* CELULAR */
+
+@media (max-width: 600px) {
+    .inka-camp-hero {
+        padding-inline: 8px;
+    }
+
+    .inka-camp-hero__media {
+        height: clamp(410px, 120vw, 620px);
+    }
+}
+
+/* ACESSIBILIDADE */
+
+@media (prefers-reduced-motion: reduce) {
+    .inka-camp-hero__contexto {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* INKA / INFORMAÇÕES SOBRE A OBRA */
+
+.inka-camp-hero__contexto {
+    width: min(100%, 850px);
+    margin: 42px auto 0;
+    text-align: left;
+}
+
+.inka-obra-info {
+    background: #223427;
+    padding: clamp(25px, 5vw, 55px);
+    border-left: 3px solid #B9D188;
+}
+
+.inka-obra-info__etiqueta {
+    display: block;
+    margin-bottom: 16px;
+    font-family: "Highway Gothic", sans-serif;
+    font-size: 13px;
+    letter-spacing: .08em;
+    color: #B9D188;
+}
+
+.inka-obra-info h3,
+.inka-obra-conexao h3 {
+    font-family: "Highway Gothic", sans-serif;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.1;
+    margin: 0 0 20px;
+    color: #F6F6EF;
+}
+
+.inka-obra-info p,
+.inka-obra-conexao p {
+    font-family: "Highway Gothic", sans-serif;
+    font-size: clamp(17px, 1.7vw, 20px);
+    line-height: 1.65;
+    color: #F6F6EF;
+    margin: 0 0 16px;
+}
+
+.inka-obra-conexao {
+    margin-top: 45px;
+}
+
+.inka-obra-conexao a {
+    display: inline-block;
+    margin-top: 12px;
+    font-family: "Highway Gothic", sans-serif;
+    color: #B9D188;
+    font-size: 19px;
+    text-underline-offset: 5px;
+}
+
+.inka-camp-hero__replay {
+    margin-top: 30px;
+    padding: 12px 20px;
+    background: transparent;
+    border: 1px solid #5F7B44;
+    color: #B9D188;
+    font-family: "Highway Gothic", sans-serif;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.inka-camp-hero__replay:hover {
+    background: #223427;
+}
+
+.inka-camp-hero__play:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.inka-camp-hero,
+.inka-camp-hero * {
+    box-sizing: border-box;
+    font-family: "Highway Gothic", sans-serif;
+}
+
+.inka-camp-hero {
+    background: #121314;
+    color: #F6F6EF;
+    text-align: center;
+    padding: clamp(30px, 5vw, 70px) 16px 65px;
+}
+
+.inka-camp-hero__eyebrow {
+    font-size: 14px;
+    letter-spacing: .08em;
+    color: #B9D188;
+    margin: 0 0 12px;
+}
+
+.inka-camp-hero__heading {
+    font-size: clamp(38px, 5vw, 72px);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: 0;
+    margin: 0 auto 18px;
+    text-transform: none;
+    color: #F6F6EF;
+}
+
+.inka-camp-hero__heading span {
+    color: #B9D188;
+}
+
+.inka-camp-hero__media {
+    position: relative;
+    width: min(100%, 1040px);
+    height: clamp(440px, 65vw, 800px);
+    margin: 0 auto;
+    overflow: hidden;
+    background: #121314;
+    border: 0;
+    box-shadow: none;
+}
+
+.inka-camp-hero__fallback,
+.inka-camp-hero__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.inka-camp-hero__fallback {
+    object-fit: contain;
+    z-index: 0;
+}
+
+.inka-camp-hero__canvas {
+    z-index: 1;
+    opacity: 0;
+    transition: opacity .3s ease;
+    pointer-events: none;
+}
+
+.inka-camp-hero__canvas.is-ready {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.inka-camp-hero__caption {
+    font-size: 14px;
+    color: #B9D188;
+    margin: 8px 0 22px;
+}
+
+.inka-camp-hero__play,
+.inka-camp-hero__replay {
+    font-family: "Highway Gothic", sans-serif;
+    cursor: pointer;
+    padding: 13px 24px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.inka-camp-hero__play {
+    background: #B9D188;
+    color: #121314;
+    border: 1px solid #B9D188;
+}
+
+.inka-camp-hero__play:hover:not(:disabled) {
+    background: #223427;
+    color: #F6F6EF;
+}
+
+.inka-camp-hero__play:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.inka-camp-hero__contexto {
+    max-width: 850px;
+    text-align: left;
+    margin: 38px auto 0;
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity .65s ease,
+        transform .65s ease;
+}
+
+.inka-camp-hero__contexto.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.inka-camp-hero__contexto[hidden] {
+    display: none !important;
+}
+
+.inka-obra-info {
+    background: #223427;
+    border-left: 3px solid #B9D188;
+    padding: clamp(24px, 4vw, 50px);
+}
+
+.inka-obra-info__etiqueta {
+    display: block;
+    color: #B9D188;
+    font-size: 14px;
+    letter-spacing: .07em;
+    margin-bottom: 15px;
+}
+
+.inka-obra-info h3,
+.inka-obra-conexao h3 {
+    font-size: clamp(28px, 4vw, 43px);
+    line-height: 1.1;
+    color: #F6F6EF;
+    margin: 0 0 18px;
+}
+
+.inka-obra-info p,
+.inka-obra-conexao p {
+    font-size: clamp(17px, 1.6vw, 20px);
+    line-height: 1.55;
+    color: #F6F6EF;
+    margin: 0 0 16px;
+}
+
+.inka-obra-conexao {
+    margin-top: 40px;
+}
+
+.inka-obra-conexao a {
+    color: #B9D188;
+    font-size: 19px;
+    text-underline-offset: 5px;
+}
+
+.inka-camp-hero__replay {
+    display: block;
+    margin: 28px 0 0;
+    background: transparent;
+    color: #B9D188;
+    border: 1px solid #5F7B44;
+}
+
+.inka-camp-hero__replay:hover {
+    background: #223427;
+}
+
+#camp-galeria {
+    scroll-margin-top: 90px;
+}
+
+@media (max-width: 600px) {
+    .inka-camp-hero {
+        padding-inline: 8px;
+    }
+
+    .inka-camp-hero__media {
+        height: clamp(410px, 120vw, 620px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inka-camp-hero__contexto,
+    .inka-camp-hero__canvas {
+        transition: none;
+        transform: none;
+    }
+}

@@ -4,18 +4,206 @@
 
 {% block titulo %}Campanhas sociais - INKA{% endblock %}
 
+{% block head_extra %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/golden_rule_mural.css' %}">
+{% endblock %}
+
 {% block content %}
+
+<section class="inka-camp-hero" aria-labelledby="inka-camp-title">
+
+    <p class="inka-camp-hero__eyebrow">INKA / AÇÃO SOCIAL</p>
+
+    <h2 class="inka-camp-hero__heading" id="inka-camp-title">
+        Campanhas sociais<span>.</span>
+    </h2>
+
+    <div class="inka-camp-hero__media">
+        <img
+            class="inka-camp-hero__fallback"
+            src="{% static 'images/golden_rule_pregos.webp' %}"
+            alt="Golden Rule, de Norman Rockwell"
+        >
+
+        <canvas
+            id="gr-pregos"
+            class="inka-camp-hero__canvas"
+            data-image="{% static 'images/golden_rule_pregos.webp' %}"
+            aria-label="Mural tridimensional de pregos Golden Rule">
+        </canvas>
+    </div>
+
+    <p class="inka-camp-hero__caption">
+        GOLDEN RULE / NORMAN ROCKWELL / 1961
+    </p>
+
+    <button
+        type="button"
+        id="inka-mural-saiba"
+        class="inka-camp-hero__play"
+        aria-expanded="false"
+        aria-controls="inka-camp-contexto">
+        Conheça o significado desta obra ↗
+    </button>
+
+    <div
+        id="inka-camp-contexto"
+        class="inka-camp-hero__contexto"
+        hidden>
+
+        <div class="inka-obra-info">
+            <span class="inka-obra-info__etiqueta">
+                SOBRE A OBRA / 1961
+            </span>
+
+            <h3>Uma regra. Muitas vidas.</h3>
+
+            <p>
+                Em <em>Golden Rule</em>, Norman Rockwell reúne
+                pessoas de diferentes culturas, origens e crenças
+                para representar um princípio universal:
+                tratar os outros como gostaríamos de ser tratados.
+            </p>
+
+            <p>
+                Nesta releitura, a pintura ganha forma em milhares
+                de pregos. Cada elemento é individual, mas todos
+                constroem uma única imagem.
+            </p>
+        </div>
+
+        <div class="inka-obra-conexao">
+            <span class="inka-obra-info__etiqueta">
+                INKA / IMPACTO SOCIAL
+            </span>
+
+            <h3>E o que isso tem a ver com tatuagem?</h3>
+
+            <p>
+                A tatuagem também pode ser uma forma de cuidado.
+                Campanhas sociais conectam estúdios a ONGs,
+                projetos comunitários e iniciativas que valorizam
+                a autoestima, a expressão pessoal e o acolhimento.
+            </p>
+
+            <p>
+                O INKA aproxima essas campanhas dos profissionais
+                interessados em transformar arte em ação coletiva.
+            </p>
+
+            <a href="#camp-galeria">
+                Conhecer campanhas cadastradas ↗
+            </a>
+        </div>
+
+        <button
+            type="button"
+            class="inka-camp-hero__replay"
+            id="inka-mural-replay">
+            ↺ Rever animação
+        </button>
+    </div>
+</section>
+
+<script type="module" src="{% static 'js/golden_rule_mural.js' %}"></script>
+
+<script>
+(() => {
+    const btn = document.getElementById("inka-mural-saiba");
+    const replay = document.getElementById("inka-mural-replay");
+    const panel = document.getElementById("inka-camp-contexto");
+    const canvas = document.getElementById("gr-pregos");
+
+    let animating = false;
+    let ready = false;
+
+    function reveal() {
+        animating = false;
+        btn.disabled = false;
+        btn.textContent = "↺ Rever a experiência";
+        btn.setAttribute("aria-expanded", "true");
+
+        panel.hidden = false;
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                panel.classList.add("is-visible");
+            });
+        });
+    }
+
+    function play() {
+        if (animating) return;
+
+        if (!ready) {
+            // Se o WebGL não carregar, o visitante ainda pode
+            // ler as informações sem ficar preso no botão.
+            reveal();
+            return;
+        }
+
+        animating = true;
+        btn.disabled = true;
+        btn.textContent = "A obra está ganhando vida...";
+        btn.setAttribute("aria-expanded", "false");
+
+        panel.classList.remove("is-visible");
+        panel.hidden = true;
+
+        document.dispatchEvent(
+            new Event("inka:mural:play")
+        );
+    }
+
+    btn.addEventListener("click", play);
+    replay.addEventListener("click", play);
+
+    document.addEventListener(
+        "inka:mural:finished",
+        reveal
+    );
+
+    document.addEventListener("inka:mural:ready", () => {
+        ready = true;
+        btn.disabled = false;
+        canvas.classList.add("is-ready");
+    });
+
+    document.addEventListener("inka:mural:error", () => {
+        ready = false;
+        animating = false;
+        btn.disabled = false;
+        btn.textContent = "Conheça o significado desta obra ↗";
+    });
+
+    btn.disabled = true;
+
+    // Evita que uma falha de rede bloqueie o botão.
+    setTimeout(() => {
+        if (!ready) {
+            btn.disabled = false;
+        }
+    }, 5000);
+})();
+</script>
+
+
+<!-- GALERIA DE CAMPANHAS -->
 
 <section class="camp-pagina" id="camp-galeria">
 
-    <!-- INTRODUÇÃO / ENTRADA DA EXPOSIÇÃO -->
     <header class="camp-intro">
-
         <div class="camp-intro-conteudo">
-            <span class="camp-etiqueta">INKA / AÇÃO SOCIAL</span>
+
+            <span class="camp-etiqueta">
+                INKA / AÇÃO SOCIAL
+            </span>
 
             <div class="camp-titulo-area">
-                <h2>Tatuagem que transforma<span>.</span></h2>
+                <h2>
+                    Tatuagem que transforma<span>.</span>
+                </h2>
 
                 <div class="camp-simbolo" aria-hidden="true">
                     <svg viewBox="0 0 100 100" fill="none">
@@ -29,380 +217,387 @@
             </div>
 
             <p>
-                Campanhas de ONGs e projetos parceiros em que os estúdios da rede
-                podem participar, como a cobertura gratuita de cicatrizes. Aqui
-                você vê as campanhas e os estúdios que fazem parte de cada uma.
+                Campanhas de ONGs e projetos parceiros em que
+                os estúdios da rede podem participar, como a
+                cobertura gratuita de cicatrizes. Aqui você vê
+                as campanhas e os estúdios que fazem parte
+                de cada uma.
             </p>
         </div>
 
         <div class="camp-intro-rodape">
             <span>GALERIA DE HISTÓRIAS</span>
-            <span>UMA EXPOSIÇÃO SOBRE TRANSFORMAÇÃO SOCIAL</span>
+            <span>
+                UMA EXPOSIÇÃO SOBRE TRANSFORMAÇÃO SOCIAL
+            </span>
             <span aria-hidden="true">✳</span>
         </div>
-
     </header>
 
     {% if campanhas %}
 
-        <!-- CORREDOR DA GALERIA -->
-        <div class="camp-galeria-cabecalho">
-            <div>
-                <span class="camp-etiqueta">ACERVO / INKA</span>
-                <h3>Histórias em exposição<span>.</span></h3>
-            </div>
+    <div class="camp-galeria-cabecalho">
+        <div>
+            <span class="camp-etiqueta">
+                ACERVO / INKA
+            </span>
 
-            <p>
-                Selecione uma obra para conhecer a campanha.
-            </p>
+            <h3>
+                Histórias em exposição<span>.</span>
+            </h3>
         </div>
 
-        <div class="camp-lista">
+        <p>
+            Selecione uma obra para conhecer a campanha.
+        </p>
+    </div>
 
-            {% for campanha in campanhas %}
+    <div class="camp-lista">
 
-                <article
-                    class="camp-card{% if not campanha.aberta %} camp-encerrada{% endif %}"
-                    style="--camp-indice: {{ forloop.counter0 }};"
-                >
+        {% for campanha in campanhas %}
 
-                    <div class="camp-card-legenda-superior">
-                        <span>INKA / OBRA Nº {{ forloop.counter|stringformat:"02d" }}</span>
-                        <span>ARQUIVO SOCIAL</span>
+        <article
+            class="camp-card{% if not campanha.aberta %} camp-encerrada{% endif %}"
+            style="--camp-indice: {{ forloop.counter0 }};">
+
+            <div class="camp-card-legenda-superior">
+                <span>
+                    INKA / OBRA Nº
+                    {{ forloop.counter|stringformat:"02d" }}
+                </span>
+
+                <span>ARQUIVO SOCIAL</span>
+            </div>
+
+            <details class="camp-obra-detalhes">
+
+                <summary class="camp-obra">
+
+                    <div class="camp-moldura">
+                        <div class="camp-moldura-interior">
+
+                            <div
+                                class="camp-arte"
+                                aria-hidden="true">
+
+                                <span class="camp-arte-orbita"></span>
+                                <span class="camp-arte-orbita camp-arte-orbita-2"></span>
+
+                                <svg
+                                    class="camp-arte-flor"
+                                    viewBox="0 0 240 270"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    aria-hidden="true">
+
+                                    <g
+                                        stroke="currentColor"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round">
+
+                                        <path d="M120 135 C95 113 84 84 101 67 C112 56 126 61 131 76 C145 59 164 65 166 82 C169 101 146 123 120 135Z"/>
+                                        <path d="M120 135 C87 130 64 107 70 89 C77 73 95 78 103 89"/>
+                                        <path d="M120 135 C151 132 177 111 176 93 C174 78 160 77 151 86"/>
+                                        <path d="M119 134 C105 106 107 83 123 82 C139 81 147 97 137 112 C130 122 117 120 116 107 C115 97 125 94 131 102"/>
+                                        <path d="M120 135 C117 159 122 197 119 244"/>
+                                        <path d="M120 176 C103 151 82 147 70 155 C75 171 96 180 120 176Z"/>
+                                        <path d="M120 196 C139 174 159 171 172 180 C161 196 139 203 120 196Z"/>
+                                        <path d="M119 219 C108 207 91 207 83 214 C90 225 104 230 119 219Z"/>
+                                        <path d="M70 155L120 176"/>
+                                        <path d="M172 180L120 196"/>
+                                        <path d="M83 214L119 219"/>
+                                        <path d="M120 37V49M120 221V234"/>
+                                        <path d="M49 121H61M179 121H191"/>
+                                        <path d="M67 64L76 73M164 73L173 64"/>
+
+                                        <circle
+                                            cx="120"
+                                            cy="135"
+                                            r="86"
+                                            stroke-dasharray="2 8"
+                                            opacity=".45"/>
+                                    </g>
+                                </svg>
+
+                                <span class="camp-arte-numero">
+                                    {{ forloop.counter|stringformat:"02d" }}
+                                </span>
+
+                                <span class="camp-arte-assinatura">
+                                    INKA · HISTÓRIAS
+                                </span>
+                            </div>
+
+                            <span
+                                class="camp-luz"
+                                aria-hidden="true">
+                            </span>
+
+                        </div>
                     </div>
 
-                    <!-- OBRA INTERATIVA -->
-                    <details class="camp-obra-detalhes">
+                    <div class="camp-placa">
 
-                        <summary class="camp-obra">
+                        <div class="camp-placa-topo">
 
-                            <div class="camp-moldura">
+                            <span class="camp-ong">
+                                {{ campanha.ong }}
+                            </span>
 
-                                <div class="camp-moldura-interior">
+                            <span class="camp-situacao">
+                                {% if not campanha.aberta %}
+                                    Encerrada
+                                {% elif campanha.encerra_em %}
+                                    Até {{ campanha.encerra_em|date:"d/m/Y" }}
+                                {% else %}
+                                    Aberta
+                                {% endif %}
+                            </span>
+                        </div>
 
-                                    <div class="camp-arte" aria-hidden="true">
+                        <h3>
+                            {{ campanha.titulo }}
+                        </h3>
 
-                                        <span class="camp-arte-orbita"></span>
-                                        <span class="camp-arte-orbita camp-arte-orbita-2"></span>
+                        <span class="camp-explorar">
+                            <span>
+                                CONHECER ESTA HISTÓRIA
+                            </span>
 
-                                        <svg
-                                            class="camp-arte-flor"
-                                            viewBox="0 0 240 270"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            aria-hidden="true"
-                                        >
-                                            <g stroke="currentColor"
-                                               stroke-linecap="round"
-                                               stroke-linejoin="round">
+                            <span
+                                class="camp-explorar-seta"
+                                aria-hidden="true">
+                                ↗
+                            </span>
+                        </span>
+                    </div>
 
-                                                <!-- FLOR -->
-                                                <path d="M120 135
-                                                    C95 113 84 84 101 67
-                                                    C112 56 126 61 131 76
-                                                    C145 59 164 65 166 82
-                                                    C169 101 146 123 120 135Z"/>
+                </summary>
 
-                                                <path d="M120 135
-                                                    C87 130 64 107 70 89
-                                                    C77 73 95 78 103 89"/>
+                <div class="camp-ficha">
 
-                                                <path d="M120 135
-                                                    C151 132 177 111 176 93
-                                                    C174 78 160 77 151 86"/>
+                    <div class="camp-ficha-cabecalho">
+                        <span class="camp-etiqueta">
+                            INKA / FICHA DA CAMPANHA
+                        </span>
 
-                                                <path d="M119 134
-                                                    C105 106 107 83 123 82
-                                                    C139 81 147 97 137 112
-                                                    C130 122 117 120 116 107
-                                                    C115 97 125 94 131 102"/>
+                        <span>
+                            OBRA Nº
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+                    </div>
 
-                                                <path d="M120 135
-                                                    C117 159 122 197 119 244"/>
+                    <div class="camp-ficha-corpo">
 
-                                                <!-- FOLHAS -->
-                                                <path d="M120 176
-                                                    C103 151 82 147 70 155
-                                                    C75 171 96 180 120 176Z"/>
+                        <div class="camp-ficha-historia">
 
-                                                <path d="M120 196
-                                                    C139 174 159 171 172 180
-                                                    C161 196 139 203 120 196Z"/>
+                            <span class="camp-ficha-subtitulo">
+                                SOBRE ESTA HISTÓRIA
+                            </span>
 
-                                                <path d="M119 219
-                                                    C108 207 91 207 83 214
-                                                    C90 225 104 230 119 219Z"/>
+                            <p class="camp-descricao">
+                                {{ campanha.descricao|linebreaksbr }}
+                            </p>
 
-                                                <path d="M70 155L120 176"/>
-                                                <path d="M172 180L120 196"/>
-                                                <path d="M83 214L119 219"/>
+                            <p class="camp-contato">
 
-                                                <!-- PEQUENOS DETALHES -->
-                                                <path d="M120 37V49M120 221V234"/>
-                                                <path d="M49 121H61M179 121H191"/>
-                                                <path d="M67 64L76 73M164 73L173 64"/>
-
-                                                <circle cx="120" cy="135" r="86"
-                                                        stroke-dasharray="2 8"
-                                                        opacity=".45"/>
-
-                                            </g>
-                                        </svg>
-
-                                        <span class="camp-arte-numero">
-                                            {{ forloop.counter|stringformat:"02d" }}
-                                        </span>
-
-                                        <span class="camp-arte-assinatura">
-                                            INKA · HISTÓRIAS
-                                        </span>
-
-                                    </div>
-
-                                    <span class="camp-luz" aria-hidden="true"></span>
-
-                                </div>
-
-                            </div>
-
-                            <!-- PLAQUINHA DE MUSEU -->
-                            <div class="camp-placa">
-
-                                <div class="camp-placa-topo">
-                                    <span class="camp-ong">{{ campanha.ong }}</span>
-
-                                    <span class="camp-situacao">
-                                        {% if not campanha.aberta %}
-                                            Encerrada
-                                        {% elif campanha.encerra_em %}
-                                            Até {{ campanha.encerra_em|date:"d/m/Y" }}
-                                        {% else %}
-                                            Aberta
-                                        {% endif %}
-                                    </span>
-                                </div>
-
-                                <h3>{{ campanha.titulo }}</h3>
-
-                                <span class="camp-explorar">
-                                    <span>CONHECER ESTA HISTÓRIA</span>
-                                    <span class="camp-explorar-seta" aria-hidden="true">↗</span>
+                                {% if campanha.cidade %}
+                                <span>
+                                    {{ campanha.cidade }}
                                 </span>
+                                {% endif %}
 
-                            </div>
+                                {% if campanha.email %}
+                                <a href="mailto:{{ campanha.email }}">
+                                    {{ campanha.email }}
+                                </a>
+                                {% endif %}
 
-                        </summary>
+                                {% if campanha.site %}
+                                <a
+                                    href="{{ campanha.site }}"
+                                    target="_blank"
+                                    rel="noopener">
+                                    Site da ONG ↗
+                                </a>
+                                {% endif %}
+                            </p>
+                        </div>
 
-                        <!-- FICHA CURATORIAL EXPANDIDA -->
-                        <div class="camp-ficha">
+                        <div class="camp-ficha-participacao">
 
-                            <div class="camp-ficha-cabecalho">
+                            <div class="camp-participantes">
+
                                 <span class="camp-etiqueta">
-                                    INKA / FICHA DA CAMPANHA
+                                    Estúdios participantes
                                 </span>
 
-                                <span>OBRA Nº {{ forloop.counter|stringformat:"02d" }}</span>
+                                {% with participantes=campanha.estudios.all %}
+
+                                {% if participantes %}
+
+                                <ul>
+                                    {% for participante in participantes %}
+                                    <li>
+                                        <a href="{% url 'forum:estudio_perfil' participante.id %}">
+                                            {{ participante.nome }}
+                                        </a>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+
+                                {% else %}
+
+                                <p>
+                                    Nenhum estúdio ainda.
+                                    {% if campanha.aberta %}
+                                    Seja o primeiro!
+                                    {% endif %}
+                                </p>
+
+                                {% endif %}
+                                {% endwith %}
                             </div>
 
-                            <div class="camp-ficha-corpo">
+                            {% if campanha.aberta %}
 
-                                <div class="camp-ficha-historia">
+                                {% if estudio %}
 
-                                    <span class="camp-ficha-subtitulo">
-                                        SOBRE ESTA HISTÓRIA
-                                    </span>
+                                    {% if campanha.participo %}
 
-                                    <p class="camp-descricao">
-                                        {{ campanha.descricao|linebreaksbr }}
-                                    </p>
+                                    <form
+                                        method="post"
+                                        action="{% url 'forum:estudio_campanha_sair' estudio.id campanha.id %}">
 
-                                    <p class="camp-contato">
-                                        {% if campanha.cidade %}
-                                            <span>{{ campanha.cidade }}</span>
-                                        {% endif %}
+                                        {% csrf_token %}
 
-                                        {% if campanha.email %}
-                                            <a href="mailto:{{ campanha.email }}">
-                                                {{ campanha.email }}
-                                            </a>
-                                        {% endif %}
+                                        <p class="camp-participo">
+                                            {{ estudio.nome }}
+                                            participa desta campanha.
+                                        </p>
 
-                                        {% if campanha.site %}
-                                            <a
-                                                href="{{ campanha.site }}"
-                                                target="_blank"
-                                                rel="noopener"
-                                            >
-                                                Site da ONG ↗
-                                            </a>
-                                        {% endif %}
-                                    </p>
+                                        <button
+                                            type="submit"
+                                            class="camp-botao camp-botao-sair">
+                                            Sair da campanha
+                                        </button>
+                                    </form>
 
-                                </div>
+                                    {% else %}
 
-                                <div class="camp-ficha-participacao">
+                                    <form
+                                        method="post"
+                                        action="{% url 'forum:estudio_campanha_participar' estudio.id campanha.id %}">
 
-                                    <div class="camp-participantes">
+                                        {% csrf_token %}
 
-                                        <span class="camp-etiqueta">
-                                            Estúdios participantes
-                                        </span>
-
-                                        {% with participantes=campanha.estudios.all %}
-
-                                            {% if participantes %}
-
-                                                <ul>
-                                                    {% for participante in participantes %}
-                                                        <li>
-                                                            <a href="{% url 'forum:estudio_perfil' participante.id %}">
-                                                                {{ participante.nome }}
-                                                            </a>
-                                                        </li>
-                                                    {% endfor %}
-                                                </ul>
-
-                                            {% else %}
-
-                                                <p>
-                                                    Nenhum estúdio ainda.{% if campanha.aberta %} Seja o primeiro!{% endif %}
-                                                </p>
-
-                                            {% endif %}
-
-                                        {% endwith %}
-
-                                    </div>
-
-                                    {% if campanha.aberta %}
-
-                                        {% if estudio %}
-
-                                            {% if campanha.participo %}
-
-                                                <form
-                                                    method="post"
-                                                    action="{% url 'forum:estudio_campanha_sair' estudio.id campanha.id %}"
-                                                >
-                                                    {% csrf_token %}
-
-                                                    <p class="camp-participo">
-                                                        {{ estudio.nome }} participa desta campanha.
-                                                    </p>
-
-                                                    <button
-                                                        type="submit"
-                                                        class="camp-botao camp-botao-sair"
-                                                    >
-                                                        Sair da campanha
-                                                    </button>
-                                                </form>
-
-                                            {% else %}
-
-                                                <form
-                                                    method="post"
-                                                    action="{% url 'forum:estudio_campanha_participar' estudio.id campanha.id %}"
-                                                >
-                                                    {% csrf_token %}
-
-                                                    <button
-                                                        type="submit"
-                                                        class="camp-botao"
-                                                    >
-                                                        Participar com {{ estudio.nome }}
-                                                    </button>
-                                                </form>
-
-                                            {% endif %}
-
-                                        {% elif not user.is_authenticated %}
-
-                                            <p class="camp-entrar">
-                                                <a href="{% url 'forum:entrar' %}?next={% url 'forum:campanhas' %}">
-                                                    Entre com a conta do estúdio
-                                                </a>
-                                                para participar.
-                                            </p>
-
-                                        {% endif %}
+                                        <button
+                                            type="submit"
+                                            class="camp-botao">
+                                            Participar com
+                                            {{ estudio.nome }}
+                                        </button>
+                                    </form>
 
                                     {% endif %}
 
-                                </div>
+                                {% elif not user.is_authenticated %}
 
-                            </div>
+                                <p class="camp-entrar">
+                                    <a href="{% url 'forum:entrar' %}?next={% url 'forum:campanhas' %}">
+                                        Entre com a conta do estúdio
+                                    </a>
+                                    para participar.
+                                </p>
 
+                                {% endif %}
+
+                            {% endif %}
                         </div>
+                    </div>
+                </div>
 
-                    </details>
+            </details>
+        </article>
 
-                </article>
-
-            {% endfor %}
-
-        </div>
+        {% endfor %}
+    </div>
 
     {% else %}
 
-        <!-- GALERIA VAZIA -->
-        <div class="camp-vazio">
+    <div class="camp-vazio">
+        <span>✳</span>
 
-            <span>✳</span>
+        <div>
+            <strong>
+                Nenhuma campanha por aqui ainda.
+            </strong>
 
-            <div>
-                <strong>Nenhuma campanha por aqui ainda.</strong>
-
-                <p>
-                    Representa uma ONG ou um projeto social? Fale com a equipe
-                    pela página
-                    <a href="{% url 'forum:fale_conosco' %}">Fale Conosco</a>
-                    para divulgar sua campanha.
-                </p>
-            </div>
-
+            <p>
+                Representa uma ONG ou um projeto social?
+                Fale com a equipe pela página
+                <a href="{% url 'forum:fale_conosco' %}">
+                    Fale Conosco
+                </a>
+                para divulgar sua campanha.
+            </p>
         </div>
+    </div>
 
     {% endif %}
 
 </section>
 
-<!-- ILUMINAÇÃO INTERATIVA DAS OBRAS -->
 <script>
 (() => {
     const galeria = document.getElementById("camp-galeria");
+
     if (!galeria) return;
 
     const movimentoReduzido = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
     );
 
-    galeria.querySelectorAll(".camp-moldura").forEach((moldura) => {
-        moldura.addEventListener("pointermove", (evento) => {
-            if (evento.pointerType === "touch" || movimentoReduzido.matches) {
-                return;
-            }
+    galeria.querySelectorAll(".camp-moldura").forEach(moldura => {
+
+        moldura.addEventListener("pointermove", evento => {
+
+            if (
+                evento.pointerType === "touch" ||
+                movimentoReduzido.matches
+            ) return;
 
             const area = moldura.getBoundingClientRect();
 
-            const x = ((evento.clientX - area.left) / area.width) * 100;
-            const y = ((evento.clientY - area.top) / area.height) * 100;
+            const x =
+                ((evento.clientX - area.left) / area.width) * 100;
+
+            const y =
+                ((evento.clientY - area.top) / area.height) * 100;
 
             moldura.style.setProperty("--luz-x", x + "%");
             moldura.style.setProperty("--luz-y", y + "%");
 
-            const giroY = (x - 50) * 0.055;
-            const giroX = (50 - y) * 0.055;
+            moldura.style.setProperty(
+                "--giro-x",
+                (50 - y) * 0.055 + "deg"
+            );
 
-            moldura.style.setProperty("--giro-x", giroX + "deg");
-            moldura.style.setProperty("--giro-y", giroY + "deg");
+            moldura.style.setProperty(
+                "--giro-y",
+                (x - 50) * 0.055 + "deg"
+            );
         });
 
         moldura.addEventListener("pointerleave", () => {
-            moldura.style.removeProperty("--luz-x");
-            moldura.style.removeProperty("--luz-y");
-            moldura.style.removeProperty("--giro-x");
-            moldura.style.removeProperty("--giro-y");
+            [
+                "--luz-x",
+                "--luz-y",
+                "--giro-x",
+                "--giro-y"
+            ].forEach(prop => {
+                moldura.style.removeProperty(prop);
+            });
         });
     });
 })();
