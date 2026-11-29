@@ -433,3 +433,35 @@
         transform: none;
     }
 }
+/* TÍTULO EDITORIAL INKA */
+
+.inka-camp-hero__heading {
+    width: min(100%, 1040px);
+    margin: 0 auto 24px;
+
+    text-align: left;
+    text-transform: uppercase;
+
+    font-family: "Highway Gothic", sans-serif;
+    font-size: clamp(42px, 6.5vw, 88px);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+
+    color: #F6F6EF;
+}
+
+.inka-camp-hero__heading span {
+    color: #B9D188;
+}
+
+.inka-camp-hero__eyebrow {
+    width: min(100%, 1040px);
+    margin: 0 auto 14px;
+    text-align: left;
+}
+/* Alinhamento da rolagem automática */
+
+#inka-camp-contexto {
+    scroll-margin-top: 95px;
+}

@@ -1201,7 +1201,7 @@ async function initializeMural() {
     // A animação original tem 40 segundos.
     // Aqui ela é reproduzida em 16 segundos.
 
-    const DURATION = 16;
+    const DURATION = 9;
 
     let start = null;
     let raf = 0;
