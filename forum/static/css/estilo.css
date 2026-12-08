@@ -8184,6 +8184,18 @@ body::after {
     font-size: 10px;
 }
 
+/* Tinta da máquina: preto no título e cinza-escuro no subtítulo. O prefixo
+   body.tema-inka é preciso porque "body.tema-inka .landing h3" pinta todo h3
+   da página com a cor clara do tema, o que sumia no papel. */
+body.tema-inka .type-papel h3,
+body.tema-inka .type-form-cabecalho h3 {
+    color: var(--inka-preto);
+}
+
+body.tema-inka .type-papel p {
+    color: color-mix(in srgb, var(--inka-preto) 80%, var(--inka-claro));
+}
+
 .type-papel-linha {
     position: absolute;
     right: 22px;
