@@ -1,4 +1,5 @@
 import csv
+import inspect
 import json
 import os
 import re
@@ -48,6 +49,7 @@ from .models import (
     Tecnologia,
     id_youtube,
 )
+from . import redefinicao_senha
 from .indice import PESOS as PESOS_INDICE, indice_inka
 from .views import EstudioNovoView
 
@@ -3366,13 +3368,15 @@ class AjustesTecnicosTest(TestCase):
         linhas = conteudo.decode('utf-8').split()
         self.assertIn('Django==6.1.1', linhas)
         self.assertIn('psycopg[binary]==3.3.9', linhas)
+        self.assertIn('django-anymail[brevo]==15.3', linhas)
 
     # check --deploy com as variáveis do Render
 
-    def rodar_check_deploy(self, **variaveis):
+    def ambiente_do_render(self, **variaveis):
         ambiente = {
             nome: valor for nome, valor in os.environ.items()
-            if nome not in ('DEBUG', 'DATABASE_URL', 'EMAIL_HOST')
+            if nome not in ('DEBUG', 'DATABASE_URL', 'EMAIL_HOST',
+                            'BREVO_API_KEY')
         }
         ambiente.update({
             'RENDER': 'true',
@@ -3380,13 +3384,30 @@ class AjustesTecnicosTest(TestCase):
             'PYTHONIOENCODING': 'utf-8',
         })
         ambiente.update(variaveis)
+        return ambiente
+
+    def rodar_manage(self, argumentos, **variaveis):
         raiz = Path(__file__).resolve().parent.parent
         return subprocess.run(
-            [sys.executable, 'manage.py', 'check', '--deploy',
-             '--fail-level', 'WARNING'],
-            cwd=raiz, env=ambiente, capture_output=True, text=True,
-            encoding='utf-8', timeout=120,
+            [sys.executable, 'manage.py', *argumentos],
+            cwd=raiz, env=self.ambiente_do_render(**variaveis),
+            capture_output=True, text=True, encoding='utf-8', timeout=120,
         )
+
+    def rodar_check_deploy(self, **variaveis):
+        return self.rodar_manage(
+            ['check', '--deploy', '--fail-level', 'WARNING'], **variaveis
+        )
+
+    def backend_de_email_no_render(self, **variaveis):
+        resultado = self.rodar_manage(
+            ['shell', '--no-imports', '-c',
+             'from django.conf import settings; '
+             "print(settings.MAILERS['default']['BACKEND'])"],
+            **variaveis,
+        )
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        return resultado.stdout.strip()
 
     def test_check_deploy_passa_sem_smtp(self):
         resultado = self.rodar_check_deploy()
@@ -3397,6 +3418,103 @@ class AjustesTecnicosTest(TestCase):
         resultado = self.rodar_check_deploy(EMAIL_HOST='smtp.example.com')
         self.assertEqual(resultado.returncode, 0,
                          resultado.stdout + resultado.stderr)
+
+    def test_check_deploy_passa_com_brevo(self):
+        resultado = self.rodar_check_deploy(BREVO_API_KEY='xkeysib-teste')
+        self.assertEqual(resultado.returncode, 0,
+                         resultado.stdout + resultado.stderr)
+
+    # Qual caminho o e-mail segue no Render
+
+    def test_render_sem_configuracao_descarta_o_email(self):
+        self.assertEqual(self.backend_de_email_no_render(),
+                         'django.core.mail.backends.dummy.EmailBackend')
+
+    def test_render_com_smtp_usa_smtp(self):
+        self.assertEqual(
+            self.backend_de_email_no_render(EMAIL_HOST='smtp.example.com'),
+            'django.core.mail.backends.smtp.EmailBackend',
+        )
+
+    def test_render_com_brevo_usa_a_api_mesmo_com_smtp_definido(self):
+        # O plano gratuito bloqueia SMTP: com a chave do Brevo, ela vence.
+        self.assertEqual(
+            self.backend_de_email_no_render(
+                BREVO_API_KEY='xkeysib-teste', EMAIL_HOST='smtp.example.com',
+            ),
+            'anymail.backends.brevo.EmailBackend',
+        )
+
+
+@override_settings(
+    MAILERS={'default': {
+        'BACKEND': 'anymail.backends.brevo.EmailBackend',
+        'OPTIONS': {'api_key': 'xkeysib-chave-de-teste'},
+    }},
+    DEFAULT_FROM_EMAIL='INKA <inka@example.com>',
+)
+class EnvioPeloBrevoTest(TestCase):
+    """O código de redefinição sai pela API do Brevo, sem SMTP.
+
+    A chamada HTTP é interceptada: nada sai para a internet. O teste confere
+    o que seria enviado ao Brevo.
+    """
+
+    EMAIL = 'estudio@example.com'
+
+    def setUp(self):
+        cache.clear()
+        envio_na_hora = mock.patch(
+            'forum.redefinicao_senha.em_segundo_plano',
+            lambda funcao: funcao(),
+        )
+        envio_na_hora.start()
+        self.addCleanup(envio_na_hora.stop)
+        get_user_model().objects.create_user(
+            username=self.EMAIL, email=self.EMAIL, password='Senha-Antiga-2026',
+        )
+
+    def resposta_do_brevo(self):
+        import requests
+        resposta = requests.Response()
+        resposta.status_code = 201
+        resposta._content = b'{"messageId": "<teste@smtp-relay.brevo.com>"}'
+        resposta.headers['Content-Type'] = 'application/json'
+        return resposta
+
+    def test_codigo_de_redefinicao_vai_pela_api_do_brevo(self):
+        import requests
+        with mock.patch.object(requests.Session, 'request', autospec=True,
+                               return_value=self.resposta_do_brevo()) as post:
+            redefinicao_senha.pedir_codigo(self.EMAIL)
+
+        self.assertEqual(post.call_count, 1)
+        # Lê os argumentos pela assinatura, venham por posição ou por nome.
+        chamada = inspect.signature(requests.Session.request).bind(
+            *post.call_args.args, **post.call_args.kwargs
+        ).arguments
+        self.assertEqual(chamada['method'].upper(), 'POST')
+        self.assertTrue(chamada['url'].startswith('https://api.brevo.com/'),
+                        chamada['url'])
+        self.assertEqual(chamada['headers']['api-key'],
+                         'xkeysib-chave-de-teste')
+
+        corpo = json.loads(chamada['data'])
+        self.assertEqual(corpo['sender'],
+                         {'name': 'INKA', 'email': 'inka@example.com'})
+        self.assertEqual(corpo['to'], [{'email': self.EMAIL}])
+        codigo = re.search(r'\b(\d{6})\b', corpo['textContent'])[1]
+        self.assertIn(codigo, corpo['htmlContent'])
+
+    def test_falha_do_brevo_nao_derruba_o_pedido(self):
+        import requests
+        with mock.patch.object(requests.Session, 'request', autospec=True,
+                               side_effect=requests.ConnectionError), \
+                self.assertLogs('forum.redefinicao_senha', 'ERROR') as logs:
+            redefinicao_senha.pedir_codigo(self.EMAIL)
+        # Só o tipo do erro vai para o log, nunca o conteúdo do e-mail.
+        self.assertEqual(len(logs.output), 1)
+        self.assertNotRegex(logs.output[0], r'\b\d{6}\b')
 
 
 class PainelEquipeTest(TestCase):

@@ -83,6 +83,8 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    # Envio de e-mail pela API do Brevo (veja "Email", mais abaixo).
+    'anymail',
     # Faz o WhiteNoise servir os estáticos também no runserver. Em DEBUG ele
     # manda Cache-Control: max-age=0, e o navegador não fica preso a uma
     # versão antiga do script.js ou do estilo.css.
@@ -203,14 +205,26 @@ CACHES = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-# Os e-mails (código de redefinição de senha e aviso de senha alterada) saem
-# por SMTP quando EMAIL_HOST está definido. As credenciais vêm só de variáveis
-# de ambiente (painel do Render); veja o .env.example.
+# Os e-mails (código de redefinição de senha e aviso de senha alterada) saem,
+# nesta ordem de preferência:
+# 1. pela API do Brevo, quando BREVO_API_KEY está definida. É o caminho do
+#    plano gratuito do Render, que bloqueia as portas de SMTP (25, 465 e
+#    587); a API usa HTTPS, na porta 443;
+# 2. por SMTP, quando EMAIL_HOST está definido (planos pagos do Render).
+# As credenciais vêm só de variáveis de ambiente (painel do Render); veja o
+# .env.example.
 #
-# Sem EMAIL_HOST: no computador de desenvolvimento o e-mail é impresso no
-# terminal; no Render ele é descartado, para o código de redefinição nunca
+# Sem nenhum dos dois: no computador de desenvolvimento o e-mail é impresso
+# no terminal; no Render ele é descartado, para o código de redefinição nunca
 # aparecer nos logs do servidor.
-if os.environ.get('EMAIL_HOST'):
+if os.environ.get('BREVO_API_KEY'):
+    MAILERS = {
+        'default': {
+            'BACKEND': 'anymail.backends.brevo.EmailBackend',
+            'OPTIONS': {'api_key': os.environ['BREVO_API_KEY']},
+        },
+    }
+elif os.environ.get('EMAIL_HOST'):
     MAILERS = {
         'default': {
             'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
