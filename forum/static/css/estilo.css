@@ -11400,6 +11400,8 @@ body .evo-voltar:hover {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 18px;
+    /* Abrir a ficha de uma obra não estica as vizinhas da mesma linha. */
+    align-items: start;
 }
 
 .camp-card {
@@ -11519,6 +11521,256 @@ body .evo-voltar:hover {
 .camp-vazio p {
     margin: 6px 0 0;
     color: var(--inka-suave);
+}
+
+/* Introdução da galeria: título com o símbolo ao lado e uma faixa de rodapé. */
+
+.camp-intro {
+    display: grid;
+    gap: 28px;
+}
+
+.camp-titulo-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+/* Sem tamanho, o SVG do símbolo ocupava a largura inteira da página. */
+.camp-simbolo {
+    flex: 0 0 auto;
+    width: clamp(56px, 8vw, 96px);
+    color: var(--inka-verde-claro);
+    opacity: 0.55;
+}
+
+.camp-simbolo svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+
+.camp-intro-rodape,
+.camp-card-legenda-superior,
+.camp-ficha-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 18px;
+    color: var(--inka-suave);
+    font-size: 11px;
+    font-stretch: expanded;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.camp-intro-rodape {
+    padding-top: 16px;
+    border-top: 1px solid var(--inka-linha-suave);
+}
+
+.camp-intro-rodape span:last-child {
+    color: var(--inka-verde-claro);
+}
+
+/* Cabeçalho da galeria */
+
+.camp-galeria-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
+.camp-galeria-cabecalho h3 {
+    margin: 10px 0 0;
+}
+
+.camp-galeria-cabecalho h3 span {
+    color: var(--inka-verde-claro);
+}
+
+.camp-galeria-cabecalho p {
+    margin: 0;
+    color: var(--inka-suave);
+    font-size: 13px;
+}
+
+/* Obra do card: o <summary> abre e fecha a ficha da campanha. */
+
+.camp-obra {
+    display: grid;
+    gap: 16px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.camp-obra::-webkit-details-marker {
+    display: none;
+}
+
+.camp-obra:focus-visible {
+    outline: var(--inka-foco);
+    outline-offset: 4px;
+}
+
+/* --giro-x/--giro-y e --luz-x/--luz-y vêm do script da galeria (campanhas.html). */
+.camp-moldura {
+    padding: 10px;
+    border: 1px solid var(--inka-linha);
+    background-color: var(--inka-preto);
+    transform: perspective(900px) rotateX(var(--giro-x, 0deg))
+        rotateY(var(--giro-y, 0deg));
+    transition: transform var(--inka-tempo-medio) var(--inka-curva-saida);
+}
+
+.camp-moldura-interior {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--inka-textura), var(--inka-verde-escuro);
+}
+
+.camp-arte {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--inka-verde-claro);
+}
+
+.camp-arte-flor {
+    width: auto;
+    height: 80%;
+}
+
+.camp-arte-orbita {
+    position: absolute;
+    inset: 10% 24%;
+    border: 1px dashed var(--inka-linha);
+    border-radius: 50%;
+}
+
+.camp-arte-orbita-2 {
+    inset: 18% 30%;
+    opacity: 0.6;
+}
+
+.camp-arte-numero,
+.camp-arte-assinatura {
+    position: absolute;
+    color: var(--inka-suave);
+    font-size: 11px;
+    font-stretch: expanded;
+    letter-spacing: 0.18em;
+}
+
+.camp-arte-numero {
+    top: 12px;
+    left: 14px;
+}
+
+.camp-arte-assinatura {
+    right: 14px;
+    bottom: 12px;
+}
+
+.camp-luz {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        circle at var(--luz-x, 50%) var(--luz-y, 30%),
+        color-mix(in srgb, var(--inka-claro) 14%, transparent),
+        transparent 55%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--inka-tempo-rapido);
+}
+
+.camp-moldura:hover .camp-luz {
+    opacity: 1;
+}
+
+/* Placa da obra: ONG, situação, título e o convite para abrir. */
+
+.camp-placa {
+    display: grid;
+    gap: 8px;
+}
+
+.camp-placa-topo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.camp-explorar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--inka-verde-claro);
+    font-size: 11px;
+    font-stretch: expanded;
+    letter-spacing: 0.16em;
+    transition: color var(--inka-tempo-rapido);
+}
+
+.camp-obra:hover .camp-explorar {
+    color: var(--inka-claro);
+}
+
+.camp-explorar-seta {
+    transition: transform var(--inka-tempo-rapido);
+}
+
+.camp-obra-detalhes[open] .camp-explorar-seta {
+    transform: rotate(90deg);
+}
+
+/* Ficha da campanha, visível com a obra aberta. */
+
+.camp-ficha {
+    display: grid;
+    gap: 18px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--inka-linha-suave);
+}
+
+.camp-ficha-corpo,
+.camp-ficha-historia,
+.camp-ficha-participacao {
+    display: grid;
+    gap: 14px;
+}
+
+.camp-ficha-subtitulo {
+    color: var(--inka-suave);
+    font-size: 11px;
+    font-stretch: expanded;
+    letter-spacing: 0.16em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .camp-moldura,
+    .camp-luz,
+    .camp-explorar,
+    .camp-explorar-seta {
+        transition: none;
+    }
+
+    .camp-moldura {
+        transform: none;
+    }
 }
 
 @media (max-width: 600px) {
