@@ -14803,19 +14803,22 @@ body.pagina-sobre .landing-desafio::before {
         }
 
         /* Tecnologias: os nomes correm em sentidos opostos, como um
-           letreiro de revista que se alinha quando chega ao centro. */
+           letreiro de revista, e se alinham assim que entram inteiros na
+           tela. A seção é a última da página: se a animação só terminasse
+           no centro da tela (cover 50%), a página acabaria antes e os nomes
+           ficariam parados no meio do caminho, cortados nas bordas. */
         body.pagina-sobre .sobre-ficha li:nth-child(odd) h3 {
             --corre: -18vw;
             animation: sobre-letreiro linear both;
             animation-timeline: view();
-            animation-range: entry 0% cover 50%;
+            animation-range: entry 0% entry 100%;
         }
 
         body.pagina-sobre .sobre-ficha li:nth-child(even) h3 {
             --corre: 18vw;
             animation: sobre-letreiro linear both;
             animation-timeline: view();
-            animation-range: entry 0% cover 50%;
+            animation-range: entry 0% entry 100%;
         }
 
         /* Títulos de seção: tira de papel que se desenrola da esquerda. */
